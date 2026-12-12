@@ -176,3 +176,23 @@ def test_app_renders_and_responds(snaps):
             assert app.station is None and app.focus_line is None
             await pilot.press("q")
     asyncio.run(run())
+
+
+def test_replay_header_shows_pause_and_speed(snaps):
+    from subwaytop.app import SubwayApp
+
+    async def run():
+        app = SubwayApp(replay=snaps, speed=10)
+        async with app.run_test(size=(120, 40)) as pilot:
+            await pilot.pause(0.3)
+            await pilot.press("space")
+            await pilot.pause(0.3)
+            assert app.paused and app.status == "replay ×10 · paused"
+            await pilot.press("right_square_bracket")
+            await pilot.pause(0.3)
+            assert app.status == "replay ×20 · paused"
+            await pilot.press("space")
+            await pilot.pause(0.3)
+            assert app.status == "replay ×20"
+            await pilot.press("q")
+    asyncio.run(run())
