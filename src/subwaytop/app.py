@@ -176,12 +176,13 @@ class SubwayApp(App):
         return self._sim
 
     def _tick(self) -> None:
-        if self.replay_snaps and not self.paused:
-            self._sim += self.speed / 8
-            snaps = self.replay_snaps
-            if self._sim > snaps[-1].taken + 30:
-                self._sim = snaps[0].taken  # loop the recording
-            self.snap = max((s for s in snaps if s.taken <= self._sim), key=lambda s: s.taken, default=snaps[0])
+        if self.replay_snaps:
+            if not self.paused:
+                self._sim += self.speed / 8
+                snaps = self.replay_snaps
+                if self._sim > snaps[-1].taken + 30:
+                    self._sim = snaps[0].taken  # loop the recording
+                self.snap = max((s for s in snaps if s.taken <= self._sim), key=lambda s: s.taken, default=snaps[0])
             self.status = f"replay ×{self.speed:g}" + (" · paused" if self.paused else "")
         self._render()
 
